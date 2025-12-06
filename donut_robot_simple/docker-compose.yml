@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  donut_system:
+    image: python:3.10-slim
+    container_name: donut_robot
+    working_dir: /app
+    
+    # ポート
+    ports:
+      - "8501:8501"  # Streamlit
+      - "5555:5555"  # ZeroMQ
+    
+    # ファイルマウント
+    volumes:
+      - ./chatbot:/app/chatbot
+      - ./robot_control:/app/robot_control
+      - ./logs:/app/logs
+    
+    # 起動コマンド
+    command: bash -c "
+      pip install -q streamlit pyzmq &&
+      cd /app/robot_control && python state_controller.py &
+      cd /app/chatbot && streamlit run app.py --server.address 0.0.0.0
+      "
+    
+    # 環境変数
+    environment:
+      - PYTHONUNBUFFERED=1
